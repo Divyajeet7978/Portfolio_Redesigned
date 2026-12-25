@@ -568,7 +568,7 @@ code {
 .topbar-nav a.is-active,
 .topbar-nav a:hover,
 .topbar-email:hover {
-    color: var(--text);
+    color: var(--accent);
 }
 
 /* Tablets and small laptops: the centred email would run into the nav, so the bar drops it (it stays in Contact) */
