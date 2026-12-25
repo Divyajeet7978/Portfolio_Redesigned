@@ -468,11 +468,11 @@
                         <p class="project-pitch">Turns free-text bug reports into schema-validated triage records, from category and severity to a suggested next step.</p>
                         <h4 class="label project-label">What I built</h4>
                         <ul class="project-points">
-                            <li>A FastAPI service running a local Qwen 2.5 model</li>
+                            <li>A FastAPI service running a local Qwen 2.5 model through Ollama</li>
                             <li>Guardrails that mark anything the report doesn't support as &ldquo;unknown&rdquo;</li>
                             <li>A React review UI that keeps the JSON in view</li>
                         </ul>
-                        <p class="work-result"><svg aria-hidden="true"><use href="#i-check"/></svg>30 of 30 benchmark responses schema-valid</p>
+                        <p class="work-result"><svg aria-hidden="true"><use href="#i-check"/></svg>92% of labels right on 55 synthetic test reports</p>
                         <h4 class="label project-label">How it flows</h4>
                         <ol class="flow" aria-label="How BugSieve works">
                             <li>Free-text bug report</li>
@@ -484,66 +484,66 @@
                         <h4 class="label project-label">Try a report</h4>
                             <div class="qa">
                                 <div class="qa-tabs" role="tablist" aria-label="Example bug reports">
-                                <button type="button" role="tab" id="bs-tab-1" aria-controls="bs-1" aria-selected="true">Dark mode in Safari</button>
+                                <button type="button" role="tab" id="bs-tab-1" aria-controls="bs-1" aria-selected="true">Invoice access</button>
                                 <button type="button" role="tab" id="bs-tab-2" aria-controls="bs-2" aria-selected="false" tabindex="-1">Deleted addresses</button>
                                 <button type="button" role="tab" id="bs-tab-3" aria-controls="bs-3" aria-selected="false" tabindex="-1">Duplicate notes</button>
-                                <button type="button" role="tab" id="bs-tab-4" aria-controls="bs-4" aria-selected="false" tabindex="-1">Invoice access</button>
+                                <button type="button" role="tab" id="bs-tab-4" aria-controls="bs-4" aria-selected="false" tabindex="-1">Dark mode in Safari</button>
                                 </div>
                             <div class="qa-panel" role="tabpanel" id="bs-1" aria-labelledby="bs-tab-1">
-                                <p class="qa-q">Whenever I select dark mode in Safari, the settings panel stays white.</p>
-                                <p class="qa-source">Benchmark run &middot; base Qwen 2.5 3B</p>
+                                <p class="qa-q">An unauthenticated user can read another customer&rsquo;s private invoice by changing the invoice ID in the URL.</p>
+                                <p class="qa-source">Benchmark run &middot; Qwen 2.5 Coder 7B</p>
                                 <pre class="qa-cypher qa-json"><code>{
-  "category": <span class="cy-str">"ui"</span>,
-  "severity": <span class="cy-str">"low"</span>,
-  "priority": <span class="cy-str">"P4"</span>,
-  "environment": <span class="cy-str">"Safari"</span>,
-  "reproducible": <span class="cy-kw">true</span>,
-  "probable_cause": <span class="cy-str">"The dark mode setting may not update the background color of the settings panel."</span>,
-  "suggested_action": <span class="cy-str">"Verify that the dark mode setting correctly changes the background color of the settings panel."</span>
+  "category": <span class="cy-str">"security"</span>,
+  "severity": <span class="cy-str">"critical"</span>,
+  "priority": <span class="cy-str">"P1"</span>,
+  "environment": <span class="cy-str">"unknown"</span>,
+  "reproducible": <span class="cy-str">"unknown"</span>,
+  "probable_cause": <span class="cy-str">"The application does not properly validate the invoice ID for unauthenticated users."</span>,
+  "suggested_action": <span class="cy-str">"Implement proper authorization checks for invoice access."</span>
 }</code></pre>
                                 <p class="qa-declined"><strong>5 of 5 labels match the expected answer.</strong></p>
                             </div>
                             <div class="qa-panel" role="tabpanel" id="bs-2" aria-labelledby="bs-tab-2">
                                 <p class="qa-q">Customer addresses were permanently deleted for every account during yesterday&rsquo;s migration; no restore is available.</p>
-                                <p class="qa-source">Benchmark run &middot; base Qwen 2.5 3B</p>
+                                <p class="qa-source">Benchmark run &middot; Qwen 2.5 Coder 7B</p>
                                 <pre class="qa-cypher qa-json"><code>{
   "category": <span class="cy-str">"database"</span>,
   "severity": <span class="cy-str">"critical"</span>,
   "priority": <span class="cy-str">"P1"</span>,
   "environment": <span class="cy-str">"unknown"</span>,
   "reproducible": <span class="cy-str">"unknown"</span>,
-  "probable_cause": <span class="cy-str">"The migration script may have used a destructive DELETE statement instead of an upsert or a restore function."</span>,
-  "suggested_action": <span class="cy-str">"Review the migration script to ensure it uses the correct SQL commands and includes a rollback plan if necessary."</span>
+  "probable_cause": <span class="cy-str">"The migration process may have deleted addresses without proper backup or rollback."</span>,
+  "suggested_action": <span class="cy-str">"Review the migration script for any operations that could delete data and ensure a backup or rollback mechanism is in place."</span>
 }</code></pre>
                                 <p class="qa-declined"><strong>5 of 5 labels match the expected answer.</strong></p>
                             </div>
                             <div class="qa-panel" role="tabpanel" id="bs-3" aria-labelledby="bs-tab-3">
                                 <p class="qa-q">Each time I save an order note, the database stores the same note twice.</p>
-                                <p class="qa-source">Benchmark run &middot; base Qwen 2.5 3B</p>
+                                <p class="qa-source">Benchmark run &middot; Qwen 2.5 Coder 7B</p>
                                 <pre class="qa-cypher qa-json"><code>{
   "category": <span class="cy-str">"database"</span>,
   "severity": <span class="cy-str">"medium"</span>,
   "priority": <span class="cy-str">"P3"</span>,
   "environment": <span class="cy-str">"unknown"</span>,
   "reproducible": <span class="cy-kw">true</span>,
-  "probable_cause": <span class="cy-str">"The save operation may not update the record ID correctly."</span>,
-  "suggested_action": <span class="cy-str">"Verify the order note is being saved with a unique ID each time."</span>
+  "probable_cause": <span class="cy-str">"The order note insertion logic may not check for duplicates before saving."</span>,
+  "suggested_action": <span class="cy-str">"Review the order note insertion code to ensure uniqueness."</span>
 }</code></pre>
                                 <p class="qa-declined"><strong>5 of 5 labels match the expected answer.</strong></p>
                             </div>
                             <div class="qa-panel" role="tabpanel" id="bs-4" aria-labelledby="bs-tab-4">
-                                <p class="qa-q">An unauthenticated user can read another customer&rsquo;s private invoice by changing the invoice ID in the URL.</p>
-                                <p class="qa-source">Benchmark run &middot; base Qwen 2.5 3B</p>
+                                <p class="qa-q">Whenever I select dark mode in Safari, the settings panel stays white.</p>
+                                <p class="qa-source">Benchmark run &middot; Qwen 2.5 Coder 7B</p>
                                 <pre class="qa-cypher qa-json"><code>{
-  "category": <span class="cy-str">"security"</span>,
-  "severity": <span class="cy-str">"high"</span>,
-  "priority": <span class="cy-str">"P1"</span>,
-  "environment": <span class="cy-str">"unknown"</span>,
-  "reproducible": <span class="cy-str">"unknown"</span>,
-  "probable_cause": <span class="cy-str">"The URL parameter may bypass authentication checks."</span>,
-  "suggested_action": <span class="cy-str">"Verify that the invoice ID is authenticated before accessing the invoice content."</span>
+  "category": <span class="cy-str">"ui"</span>,
+  "severity": <span class="cy-str">"medium"</span>,
+  "priority": <span class="cy-str">"P3"</span>,
+  "environment": <span class="cy-str">"Safari"</span>,
+  "reproducible": <span class="cy-kw">true</span>,
+  "probable_cause": <span class="cy-str">"The dark mode toggle may not correctly apply the theme to the settings panel."</span>,
+  "suggested_action": <span class="cy-str">"Check the CSS rules for the settings panel in dark mode."</span>
 }</code></pre>
-                                <p class="qa-declined"><strong>4 of 5 labels match.</strong> Expected severity &ldquo;critical&rdquo;.</p>
+                                <p class="qa-declined"><strong>3 of 5 labels match.</strong> Expected severity &ldquo;low&rdquo; and priority &ldquo;P4&rdquo;.</p>
                             </div>
                                 <p class="qa-note">Nothing runs in your browser: these are saved from the base model&rsquo;s benchmark run on 30 synthetic reports.</p>
                             </div>
@@ -557,10 +557,10 @@
                             <div class="project-detail-body">
                                 <h4 class="label project-label">Technologies</h4>
                                 <ul class="project-pills">
-                                    <li>Python</li><li>PyTorch</li><li>LoRA / PEFT</li><li>FastAPI</li><li>React</li><li>TypeScript</li>
+                                    <li>Python</li><li>Ollama</li><li>PyTorch</li><li>LoRA / PEFT</li><li>FastAPI</li><li>React</li><li>TypeScript</li>
                                 </ul>
                                 <h4 class="label project-label">Tradeoffs</h4>
-                                <p>A 3B model and a tuned prompt took category accuracy on the 30-report synthetic suite from 40% to 83%, but the tuning used that suite, so it is not a held-out result. Severity is still right only about half the time, so the guardrails prefer &ldquo;unknown&rdquo; and the UI asks for review. No fine-tune result is claimed until a reviewed, real-world evaluation exists.</p>
+                                <p>Moving from a 3B to a 7B model raised correct labels from 83% to 92% on 55 synthetic reports that were not used for tuning. The labels follow a written guide but have not been independently reviewed, so this is not real-world accuracy. Severity and priority are still the weakest fields, so the guardrails prefer &ldquo;unknown&rdquo; and the UI asks for review. No fine-tune result is claimed until a reviewed, real-world evaluation exists.</p>
                             </div>
                         </details>
                         <a href="https://github.com/Divyajeet7978/BugSieve" target="_blank" rel="noopener noreferrer" class="text-link"
