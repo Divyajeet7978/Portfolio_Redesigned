@@ -1930,6 +1930,11 @@ html:not(.js) .skillmap {
     color: var(--muted);
 }
 
+.qa-declined + .qa-cypher,
+.qa-declined + .qa-declined {
+    margin-top: 0.8rem;
+}
+
 .qa-declined strong {
     color: var(--text);
 }
