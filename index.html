@@ -74,15 +74,9 @@
     <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/archivo-name.8200ecb0.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/site.css">
-    <!-- Start the 3D model download now, alongside Three.js, instead of after it (same URL as js/avatar.js) -->
-    <link rel="preload" href="img/avatar.glb?v=9" as="fetch" type="model/gltf-binary" crossorigin>
-
     <script src="vendor/gsap/3.12.5/gsap.min.js" defer></script>
     <script src="vendor/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-    <script src="vendor/three/three.min.js" defer></script>
-    <script src="vendor/three/GLTFLoader.js" defer></script>
     <script src="js/site.js" defer></script>
-    <script src="js/avatar.js" defer></script>
     <!-- Visit counts (GoatCounter, no cookies); js/site.js adds section and resume events -->
     <script data-goatcounter="https://divyajeet.goatcounter.com/count" src="vendor/goatcounter/2026-10-30/count.js" async></script>
 </head>
@@ -133,7 +127,7 @@
         <nav class="topbar-nav" aria-label="Primary">
             <a href="#about">About</a>
             <a href="#work">Projects</a>
-            <a href="#resume" class="topbar-resume">Resume</a>
+            <a href="#resume">Resume</a>
             <a href="#contact">Contact</a>
         </nav>
     </header>
@@ -145,7 +139,6 @@
         <li><a href="https://www.hackerrank.com/profile/divyajeetpanda" target="_blank" rel="noopener noreferrer" aria-label="HackerRank (opens in a new tab)"><svg><use href="#logo-hackerrank"/></svg><span class="rail-card" aria-hidden="true"><span class="rail-card-bar"><i></i><i></i><i></i><span>hackerrank.com/profile/divyajeetpanda</span></span><strong>HackerRank</strong><span class="rail-card-note">Verified certificates: Software Engineer, React, Python, SQL (Advanced)</span></span></a></li>
     </ul>
 
-    <a href="Divyajeet_Panda_Resume.pdf" target="_blank" rel="noopener" class="resume-tab">Resume <svg aria-hidden="true"><use href="#i-doc"/></svg></a>
     <a href="#" class="to-top" aria-label="Back to top"><svg aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
 
     <!-- Phones only: resume and email always one tap away (hidden once the contact section is on screen) -->
@@ -168,6 +161,8 @@
                         </svg>
                     </div>
                     <div class="portrait" id="avatarStage">
+                        <!-- Still of the avatar until the 3D one is ready (js/site.js loads it after the page) -->
+                        <img src="img/avatar-poster.webp" alt="" class="avatar-poster" width="773" height="736" fetchpriority="high">
                         <canvas id="avatarCanvas" class="avatar-canvas" aria-hidden="true"></canvas>
                     </div>
                 </div>
@@ -292,7 +287,7 @@
             <canvas class="light-streaks" aria-hidden="true"></canvas>
             <h2 id="career-title" class="section-title center" data-reveal>Where I've<br><em>worked</em></h2>
             <div class="career-list">
-                <div class="career-line" aria-hidden="true"><span class="career-line-fill"></span></div>
+                <div class="career-line" aria-hidden="true"><span class="career-line-fill"></span><span class="career-line-dot"></span></div>
 
                 <article class="career-row" id="career-vimaan" data-reveal>
                     <div class="career-role">
@@ -378,8 +373,8 @@
                         <h4 class="label project-label">Try a question</h4>
                         <div class="qa">
                             <div class="qa-tabs" role="tablist" aria-label="Example questions">
-                                <button type="button" role="tab" id="qa-tab-1" aria-controls="qa-1" aria-selected="true">Delivered orders</button>
-                                <button type="button" role="tab" id="qa-tab-2" aria-controls="qa-2" aria-selected="false" tabindex="-1">Top categories by GMV</button>
+                                <button type="button" role="tab" id="qa-tab-2" aria-controls="qa-2" aria-selected="true">Top categories by GMV</button>
+                                <button type="button" role="tab" id="qa-tab-1" aria-controls="qa-1" aria-selected="false" tabindex="-1">Delivered orders</button>
                                 <button type="button" role="tab" id="qa-tab-3" aria-controls="qa-3" aria-selected="false" tabindex="-1">Reviews on late orders</button>
                                 <button type="button" role="tab" id="qa-tab-4" aria-controls="qa-4" aria-selected="false" tabindex="-1">Top customer states</button>
                                 <button type="button" role="tab" id="qa-tab-5" aria-controls="qa-5" aria-selected="false" tabindex="-1">Delete canceled orders</button>
@@ -910,11 +905,11 @@
                 <p class="contact-label">Or leave a message</p>
                 <div class="field">
                     <label for="name">Name</label>
-                    <input type="text" id="name" name="name" required autocomplete="name" class="hover-multi-effect">
+                    <input type="text" id="name" name="name" required autocomplete="name">
                 </div>
                 <div class="field">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" required autocomplete="email" class="hover-multi-effect">
+                    <input type="email" id="email" name="email" required autocomplete="email">
                 </div>
                 <div class="field">
                     <label for="message">Message</label>
@@ -924,7 +919,7 @@
                         <button type="button" data-template="Hi Divyajeet,&#10;&#10;I'd like to refer you for [role] at [company]. [Why I think it fits.]&#10;&#10;Can I share your resume with the hiring team?">Referring you</button>
                         <button type="button" data-template="Hi Divyajeet,&#10;&#10;I was looking at [project] and wanted to ask about [question].">About a project</button>
                     </div>
-                    <textarea id="message" name="message" rows="6" required class="hover-multi-effect"></textarea>
+                    <textarea id="message" name="message" rows="6" required></textarea>
                 </div>
                 <button type="submit" class="btn btn-accent">Send message <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
                 <p class="form-status" role="status" aria-live="polite"></p>

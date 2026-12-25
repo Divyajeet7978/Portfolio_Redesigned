@@ -21,7 +21,7 @@ Personal site for my work as a software engineer on backend and data systems.
 - A custom **404 page**
 - **On phones**, a bar with Resume and Email buttons stays at the bottom of the screen
 
-The site uses an orange (`#ff5b2e`) accent on neutral black, Geist and Geist Mono fonts, and GSAP ScrollTrigger reveals. If the browser asks for reduced motion, the animations are turned off.
+The site uses an orange (`#ff5b2e`) accent on neutral black, Geist and Geist Mono fonts, and GSAP ScrollTrigger reveals. The 3D avatar loads after the page; a still image (`img/avatar-poster.webp`, a capture of its resting pose) stands in until then. If the browser asks for reduced motion, the animations are turned off.
 
 ## Stack
 

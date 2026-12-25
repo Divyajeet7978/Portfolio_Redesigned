@@ -3,7 +3,6 @@
  * Optimized for silky-smooth 60-120fps scrolling:
  * - 0% CPU/GPU overhead when offscreen (strict IntersectionObserver)
  * - Zero synchronous reflows (no getBoundingClientRect on scroll)
- * - Pauses WebGL rendering during fast scrolling to reserve 100% compositor bandwidth
  * - Capped pixel ratio (max 1.25) to eliminate fragment shader bottleneck
  * - Streamlined 3-light setup (Ambient, Key, Rim)
  * - Damped cursor tracking on idle / hovering
@@ -179,6 +178,7 @@
                 var hipsYaw = new THREE.Euler().setFromQuaternion(hips.getWorldQuaternion(new THREE.Quaternion()), 'YXZ').y;
                 avatar.rotation.y = -hipsYaw / 2;
                 restYaw = -hipsYaw / 2 / 1.5;
+                currentYaw = restYaw; // start in the poster's pose, so the swap is not seen
             }
 
             avatar.position.set(0, 0, 0);
@@ -302,8 +302,6 @@
         });
     }
 
-    // Fast scroll detection: pause WebGL render while actively scrolling to guarantee 60fps compositor
-    var isFastScrolling = false;
     var scrollStopTimer = null;
 
     window.addEventListener('scroll', function () {
@@ -314,10 +312,8 @@
             waveArmed = false;
             startWave();
         }
-        isFastScrolling = true;
         clearTimeout(scrollStopTimer);
         scrollStopTimer = setTimeout(function () {
-            isFastScrolling = false;
             // The portrait moved with the page: aim again from the head's new place (a mouse is still
             // where it was; a finger has left the screen, so a tap's aim just holds)
             measureHead();
@@ -354,12 +350,6 @@
     function render() {
         if (!isRunning) return;
 
-        // When user is actively scrolling vigorously, yield to the browser compositor (except mid-wave)
-        if (isFastScrolling && !isWaving) {
-            requestAnimationFrame(render);
-            return;
-        }
-
         var delta = clock.getDelta();
         if (delta > 0.1) delta = 0.1; // clamp large frame jumps
 
@@ -371,7 +361,8 @@
         var combinedTargetYaw = restYaw + (lookAtViewer ? 0 : isMouseActive ? targetYaw : scrollBiasYaw);
         var combinedTargetPitch = lookAtViewer ? 0 : isMouseActive ? targetPitch : 0;
 
-        var ease = 0.08;
+        // Same speed at any refresh rate: 8% of the way per 1/60 s
+        var ease = 1 - Math.pow(0.92, delta * 60);
         currentYaw += (combinedTargetYaw - currentYaw) * ease;
         currentPitch += (combinedTargetPitch - currentPitch) * ease;
 
@@ -398,7 +389,7 @@
         }
 
         var targetCamZ = isHovered ? 2.55 : 2.65;
-        camera.position.z += (targetCamZ - camera.position.z) * 0.05;
+        camera.position.z += (targetCamZ - camera.position.z) * (1 - Math.pow(0.95, delta * 60));
 
         renderer.render(scene, camera);
         requestAnimationFrame(render);

@@ -72,11 +72,9 @@
                     else a.removeAttribute('aria-current');
                 });
             });
-        }, { rootMargin: '-45% 0px -50% 0px' });
-        ['about', 'work', 'resume', 'contact'].forEach(function (id) {
-            var el = document.getElementById(id);
-            if (el) spy.observe(el);
-        });
+        }, { rootMargin: '-50% 0px -50% 0px' });
+        // Every section, so one without its own link clears the highlight instead of leaving the last one lit
+        document.querySelectorAll('main section, .contact').forEach(function (el) { spy.observe(el); });
     }
 
     // --- Projects: light up the one crossing the middle of the screen, and its number in the sticky index ---
@@ -273,14 +271,17 @@
     // --- Cursor dot ---
     var cursor = document.querySelector('.cursor');
     if (cursor && finePointer && !reduceMotion) {
-        var mx = 0, my = 0, cx = 0, cy = 0, running = false;
-        var follow = function () {
+        var mx = 0, my = 0, cx = 0, cy = 0, running = false, lastFollow = 0;
+        var follow = function (now) {
             if (window.innerWidth < 1024) {
                 cursor.classList.remove('is-on');
                 return;
             }
-            cx += (mx - cx) * 0.2;
-            cy += (my - cy) * 0.2;
+            // Same speed at any refresh rate: 20% of the way per 1/60 s
+            var k = 1 - Math.pow(0.8, Math.max(0, now - lastFollow) * 0.06);
+            lastFollow = now;
+            cx += (mx - cx) * k;
+            cy += (my - cy) * k;
             cursor.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0)';
             running = Math.abs(mx - cx) > 0.1 || Math.abs(my - cy) > 0.1;
             if (running) requestAnimationFrame(follow);
@@ -297,6 +298,7 @@
             cursor.classList.toggle('is-link', !!e.target.closest('a, button, input, textarea, label'));
             if (!running) {
                 running = true;
+                lastFollow = performance.now();
                 requestAnimationFrame(follow);
             }
         }, { passive: true });
@@ -889,6 +891,9 @@
             '        col += layer(uv * scale + i * 454.23 + shift) * fade;',
             '    }',
             '    col = clamp(col, 0.0, 1.0);',
+            // Fade out at the top and bottom of the section
+            '    float y = gl_FragCoord.y / res.y;',
+            '    col *= smoothstep(0.0, 0.25, y) * (1.0 - smoothstep(0.75, 1.0, y));',
             '    gl_FragColor = vec4(col, max(col.r, max(col.g, col.b)));',
             '}'
         ].join('\n');
@@ -915,29 +920,34 @@
         var resLoc = gl.getUniformLocation(program, 'res');
         var timeLoc = gl.getUniformLocation(program, 't');
 
-        var visible = false, frame = 0, last = 0;
-        var start = performance.now() - Math.random() * 60000;
+        var visible = false, frame = 0, last = 0, lastScroll = 0;
+        var time = Math.random() * 60; // seconds; only moves on when a frame is drawn, so a pause never jumps
 
-        function draw(now) {
-            gl.uniform1f(timeLoc, (now - start) / 1000);
+        function draw() {
+            gl.uniform1f(timeLoc, time);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
         }
 
         function loop(now) {
             frame = visible ? requestAnimationFrame(loop) : 0;
-            if (now - last < 1000 / 30) return;
+            // Hold still while the page scrolls: the drift is too slow to miss, and scrolling gets the whole frame
+            if (now - last < 1000 / 30 || now - lastScroll < 150) return;
+            time += Math.min(now - last, 50) / 1000;
             last = now;
-            draw(now);
+            draw();
         }
 
         function layout() {
-            // CSS pixels are enough: the streaks are soft, and this keeps the fill cost low on dense screens
-            canvas.width = canvas.clientWidth;
-            canvas.height = canvas.clientHeight;
+            // A third of the size each way, scaled up by CSS: the streaks are soft, and drawing the whole
+            // section at full size made scrolling through it lag
+            canvas.width = Math.ceil(canvas.clientWidth / 3);
+            canvas.height = Math.ceil(canvas.clientHeight / 3);
             gl.viewport(0, 0, canvas.width, canvas.height);
             gl.uniform2f(resLoc, canvas.width, canvas.height);
-            draw(performance.now());
+            draw();
         }
+
+        window.addEventListener('scroll', function () { lastScroll = performance.now(); }, { passive: true });
 
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(function (entries) {
@@ -1133,11 +1143,12 @@
         }
 
         // Career: the line grows with the scroll
-        gsap.fromTo('.career-line-fill', { scaleY: 0 }, {
-            scaleY: 1,
-            ease: 'none',
+        gsap.timeline({
+            defaults: { ease: 'none' },
             scrollTrigger: { trigger: '.career-list', start: 'top 70%', end: 'bottom 55%', scrub: true }
-        });
+        })
+            .fromTo('.career-line-fill', { scaleY: 0 }, { scaleY: 1 }, 0)
+            .fromTo('.career-line-dot', { yPercent: -100 }, { yPercent: 0 }, 0);
 
         var mm = gsap.matchMedia();
         mm.add('(min-width: 1024px)', function () {
@@ -1206,6 +1217,16 @@
         // Fonts and images change heights, so measure again once they're in
         window.addEventListener('load', function () { ScrollTrigger.refresh(); });
     }
+
+    // --- 3D avatar: about a megabyte of Three.js and model, so it loads after the page; a still image stands in ---
+    window.addEventListener('load', function () {
+        ['vendor/three/three.min.js', 'vendor/three/GLTFLoader.js', 'js/avatar.js'].forEach(function (src) {
+            var script = document.createElement('script');
+            script.src = src;
+            script.async = false; // run in this order
+            document.head.append(script);
+        });
+    });
 
     initMotion();
     runLoader(revealHero);

@@ -553,7 +553,7 @@ code {
 .topbar-nav {
     justify-self: end;
     display: flex;
-    gap: clamp(1.25rem, 3.5vw, 3.5rem);
+    gap: clamp(1.25rem, 2.5vw, 3.5rem);
 }
 
 .topbar-nav a {
@@ -571,12 +571,8 @@ code {
     color: var(--text);
 }
 
-.topbar-resume {
-    display: none;
-}
-
-/* Small tablets: the centred email would run into the nav, so the bar drops it (it stays in Contact) */
-@media (min-width: 768px) and (max-width: 959px) {
+/* Tablets and small laptops: the centred email would run into the nav, so the bar drops it (it stays in Contact) */
+@media (min-width: 768px) and (max-width: 1199px) {
     .topbar {
         grid-template-columns: auto 1fr;
     }
@@ -713,42 +709,10 @@ code {
     color: var(--muted);
 }
 
-.resume-tab {
-    position: fixed;
-    right: 1.5rem;
-    bottom: 1.5rem;
-    z-index: 40;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.7rem 0.6rem 0.7rem 1.1rem;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: rgba(11, 11, 12, 0.75);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.4em;
-    text-transform: uppercase;
-    color: var(--muted);
-    transition: color 0.3s, letter-spacing 0.4s var(--ease);
-}
-
-.resume-tab svg {
-    width: 1rem;
-    height: 1rem;
-}
-
-.resume-tab:hover {
-    color: var(--accent);
-    letter-spacing: 0.5em;
-}
-
 .to-top {
     position: fixed;
     right: 1.5rem;
-    bottom: 5.25rem;
+    bottom: 1.5rem;
     z-index: 40;
     display: grid;
     place-items: center;
@@ -869,6 +833,24 @@ main,
 
 .avatar-canvas.is-ready {
     opacity: 1;
+}
+
+/* Framed like the canvas (MIN_ASPECT in js/avatar.js), so the 3D avatar fades in exactly over it */
+.avatar-poster {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+    width: auto;
+    max-width: none;
+    height: 100%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 98%);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent 98%);
+    transition: opacity 0.3s 0.4s;
+}
+
+.has-3d .avatar-poster {
+    opacity: 0;
 }
 
 .portrait-wrap {
@@ -1443,8 +1425,6 @@ html:not(.js) .skillmap {
     translate: -50% 0;
     z-index: -1;
     pointer-events: none;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
-    mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
 }
 
 .career-list {
@@ -1456,7 +1436,7 @@ html:not(.js) .skillmap {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: calc(34% + 4.5rem);
+    left: calc(34% + 1.25rem); /* middle of the gap before the dates */
     width: 2px;
     background: var(--line);
 }
@@ -1468,9 +1448,17 @@ html:not(.js) .skillmap {
     transform-origin: top;
     transform: scaleY(1);
     box-shadow: 0 0 18px rgba(var(--glow), 0.8);
+    will-change: transform; /* its glow is expensive to repaint on every scroll step */
 }
 
-.career-line-fill::after {
+/* Travels with the end of the fill; separate, so the fill's scaling never squashes it */
+.career-line-dot {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+}
+
+.career-line-dot::after {
     content: '';
     position: absolute;
     left: 50%;
@@ -1854,6 +1842,22 @@ html:not(.js) .skillmap {
 
 .qa-panel + .qa-panel {
     margin-top: 0.75rem;
+}
+
+/* With tabs, every panel shares one grid cell: the box is always as tall as the tallest, so switching moves nothing */
+.js .qa {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.js .qa-panel {
+    grid-area: 2 / 1;
+    margin-top: 0;
+}
+
+.js .qa-panel[hidden] {
+    display: block;
+    visibility: hidden;
 }
 
 .qa-q {
@@ -2713,18 +2717,19 @@ html:not(.js) .skillmap {
 .js [data-reveal],
 .js [data-hero] {
     opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+    /* translate, not transform: transform belongs to the hover lifts and the resume card's tilt */
+    translate: 0 24px;
+    transition: opacity 0.9s var(--ease), translate 0.9s var(--ease);
 }
 
 .js [data-reveal].is-in,
 .js [data-hero].is-in {
     opacity: 1;
-    transform: none;
+    translate: none;
 }
 
 .js .hover-multi-effect[data-reveal].is-in {
-    transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), opacity 0.9s var(--ease), border-color 0.3s;
+    transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), opacity 0.9s var(--ease), translate 0.9s var(--ease), border-color 0.3s;
 }
 
 /* ---------- Responsive ---------- */
@@ -2774,8 +2779,7 @@ html:not(.js) .skillmap {
     }
 
     .topbar-email,
-    .rail,
-    .resume-tab {
+    .rail {
         display: none;
     }
 
@@ -2807,10 +2811,6 @@ html:not(.js) .skillmap {
     .mobile-cta.is-away {
         transform: translateY(100%);
         visibility: hidden;
-    }
-
-    .topbar-resume {
-        display: inline;
     }
 
     .topbar-nav {
@@ -2883,16 +2883,33 @@ html:not(.js) .skillmap {
         grid-column: 1;
     }
 
-    /* Mobile touch micro-interactions & visible overlays */
+    /* Mobile touch micro-interactions */
     .bracket-box:active {
         transform: scale(0.985);
         border-color: rgba(255, 91, 46, 0.4);
         transition: transform 0.15s ease, border-color 0.15s ease;
     }
 
+    /* No hover here: the caption sits below the screenshot instead of over it */
+    .work-media {
+        height: auto;
+    }
+
+    .work-media img {
+        height: clamp(10rem, 24svh, 15rem);
+    }
+
     .work-overlay {
+        position: static;
+        padding: 0.8rem 1rem;
+        background: none;
+        color: var(--muted);
         opacity: 1;
-        background: linear-gradient(to top, rgba(11, 11, 12, 0.92) 25%, rgba(11, 11, 12, 0.45) 75%, transparent 100%);
+    }
+
+    .work-overlay strong {
+        font-size: 1rem;
+        transform: none;
     }
 
     .whatido {
@@ -3009,7 +3026,7 @@ html:not(.js) .skillmap {
     .js [data-reveal],
     .js [data-hero] {
         opacity: 1;
-        transform: none;
+        translate: none;
     }
 
     .about-lead .w {
